@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buy Pork — WISE HARVEST</title>
+  <meta name="description" content="Select pork parts, choose kilos and quantity, add to cart.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="full-purchase-page">
+
+  <!-- backgrounf image-->
+  <div class="background" aria-hidden="true">
+    <img src="C:\Users\USER\Desktop\HTMLCSSP\Pork\images\bg.jpeg" alt="bg">
+    <img src="C:\Users\USER\Desktop\HTMLCSSP\Pork\images\bg.jpeg" alt="bg">
+    <img src="C:\Users\USER\Desktop\HTMLCSSP\Pork\images\bg.jpeg" alt="bg">
+    <img src="C:\Users\USER\Desktop\HTMLCSSP\Pork\images\bg.jpeg" alt="bg">
+  </div>
+
+  <!--header part-->
+  <header class="full-header">
+    <div class="inner-header">
+      <a href="index.html" class="logo">
+        <span class="highlight-1">WISE </span><span class="highlight-2">HARVEST</span>
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="navigation-toggle">
+      <label for="nav-toggle" class="navigation-toggle-label" aria-label="Toggle menu">
+        <span></span>
+      </label>
+
+      <nav class="header-navigation">
+        <ul>
+          <li><a href="index.html#home">Home</a></li>
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#services">Services</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-part">
+    <div class="inner-main">
+
+      <a href="index.html" class="back-link">&larr; Back to Home</a>
+
+      <h1 class="purchase-title">Choose Your Pork</h1>
+      <p class="purchase-subtitle">
+        Enter the kilos you want and how many of that weight, then add to cart.
+      </p>
+
+      <!-- CATEGORY 1: Normal Body Parts — GHS 60/kg -->
+      <section class="category">
+        <h2 class="category-title">Normal Body Parts [Mixed]<br>
+            Pork Belly, Pork Ribs, Pork Shoulder, Pork Chops  <span class="price-tag">GHS 60 / kg</span></h2>
+
+        <div class="product-grid">
+
+          <article class="product-card" data-name="Pork Belly" data-price="60">
+            <div class="product-image">
+              <img src="images/pork-belly.jpg" alt="Pork Belly">
+            </div>
+            <h3>Normal Body Cuttings</h3>
+            <p class="product-description">Skin-on, fresh cut.</p>
+            <p class="product-price">GHS 60 / kg</p>
+
+            <div class="input-place">
+              <div>
+                <label class="qty-label" for="kg-belly">Kilos (kg)</label>
+                <input type="number" id="kg-belly" class="kg-input"
+                       min="1" step="1" value="1" inputmode="numeric">
+              </div>
+              <div>
+                <label class="quantity-label" for="qty-belly">Quantity</label>
+                <input type="number" id="qty-belly" class="quantity-input"
+                       min="1" step="1" value="1" inputmode="numeric">
+              </div>
+            </div>
+
+            <p class="total">Total: <strong>GHS 60.00</strong></p>
+            <button class="add-to-cart">Add to Cart</button>
+          </article>  
+        </div>
+      </section>
+
+      <!--CATEGORY 2: Head / Legs / Other Parts — GHS 50/kg -->
+      <section class="category">
+        <h2 class="category-title">Head, Legs &amp; Other Parts <span class="price-tag">GHS 50 / kg</span></h2>
+
+        <div class="product-grid">
+
+          <article class="product-card" data-name="Pork Head" data-price="50">
+            <div class="product-image">
+              <img src="images/pork-head.jpg" alt="Pork Head">
+            </div>
+            <h3>Pork Head</h3>
+            <p class="product-description">Whole or half, cleaned.</p>
+            <p class="product-price">GHS 50 / kg</p>
+
+            <div class="input-row">
+              <div>
+                <label class="quantity-label" for="kg-head">Kilos (kg)</label>
+                <input type="number" id="kg-head" class="kg-input"
+                       min="1" step="1" value="1" inputmode="numeric">
+              </div>
+              <div>
+                <label class="qty-label" for="qty-head">Quantity</label>
+                <input type="number" id="qty-head" class="quantity-input"
+                       min="1" step="1" value="1" inputmode="numeric">
+              </div>
+            </div>
+
+            <p class="total">Total: <strong>GHS 50.00</strong></p>
+            <button class="add-to-cart">Add to Cart</button>
+          </article>
+
+          <article class="product-card" data-name="Pork Legs" data-price="50">
+            <div class="product-image">
+              <img src="images/pork-legs.jpg" alt="Pork Legs">
+            </div>
+            <h3>Pork Legs</h3>
+            <p class="product-description">Cleaned and ready.</p>
+            <p class="product-price">GHS 50 / kg</p>
+
+            <div class="input-row">
+              <div>
+                <label class="quantity-label" for="kg-legs">Kilos (kg)</label>
+                <input type="number" id="kg-legs" class="kg-input"
+                       min="1" step="1" value="1" inputmode="numeric">
+              </div>
+              <div>
+                <label class="quantity-label" for="qty-legs">Quantity</label>
+                <input type="number" id="qty-legs" class="quantity-input"
+                       min="1" step="1" value="1" inputmode="numeric">
+              </div>
+            </div>
+
+            <p class="total">Total: <strong>GHS 50.00</strong></p>
+            <button class="add-to-cart">Add to Cart</button>
+          </article>
+
+          <article class="product-card" data-name="Other Parts" data-price="50">
+            <div class="product-image">
+              <img src="images/pork-other.jpg" alt="Other pork parts">
+            </div>
+            <h3>Other Parts</h3>
+            <p class="product-description">Ask us what's available today.</p>
+            <p class="product-price">GHS 50 / kg</p>
+
+            <div class="input-row">
+              <div>
+                <label class="quantity-label" for="kg-other">Kilos (kg)</label>
+                <input type="number" id="kg-other" class="kg-input"
+                       min="1" step="1" value="1" inputmode="numeric">
+              </div>
+              <div>
+                <label class="quantity-label" for="qty-other">Quantity</label>
+                <input type="number" id="qty-other" class="quantity-input"
+                       min="1" step="1" value="1" inputmode="numeric">
+              </div>
+            </div>
+
+            <p class="total">Total: <strong>GHS 50.00</strong></p>
+            <button class="add-to-cart">Add to Cart</button>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ===== CART SUMMARY ===== -->
+      <section class="cart-summary" id="cart-summary">
+        <h2>Your Cart</h2>
+        <ul id="cart-list" class="cart-list">
+          <li class="cart-empty">Your cart is empty.</li>
+        </ul>
+        <p class="cart-total">Cart Total: <strong id="cart-total">GHS 0.00</strong></p>
+        <p class="cart-note">Delivery fees will be calculated at checkout.</p>
+        <a href="checkout.html" class="btn btn-primary" style="margin-top: 16px; width: 100%; display: block; text-decoration: none; text-align: center;">
+          Proceed to Checkout
+        </a>
+      </section>
+      </section>
+
+    </div>
+    <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:16px;">
+      Proceed to Checkout
+    </a>
+  </main>
+
+  <footer class="footer-place">
+    <div class="inner-footer">
+      <p>&copy; <span id="year"></span> WISE HARVEST. All rights reserved.</p>
+      <p class="footer-licenses">Business License: ____ | Food License: ____</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="purchase.js"></script>
+</body>
+</html>

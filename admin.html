@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — WISE HARVEST</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+  <main class="admin-main">
+    <div class="container">
+
+      <!-- Login view -->
+      <section id="login-view">
+        <h1>Admin Login</h1>
+        <form id="login-form" class="checkout-form">
+          <label>
+            Password
+            <input type="password" name="password" required autofocus>
+          </label>
+          <p id="login-error" class="checkout-error" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Log in</button>
+        </form>
+      </section>
+
+      <!-- Orders view -->
+      <section id="orders-view" hidden>
+        <div class="admin-header">
+          <h1>Orders</h1>
+          <button id="logout-btn" class="btn btn-outline">Log out</button>
+        </div>
+        <div id="orders-list" class="orders-list">
+          <p>Loading…</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
