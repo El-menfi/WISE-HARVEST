@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saveCart(cart);
     renderCart();
   }
-
+  
   /* ---------- 4. Render cart summary ---------- */
   function renderCart() {
     const listEl  = document.getElementById('cart-list');
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
       li.appendChild(span);
       li.appendChild(btn);
       listEl.appendChild(li);
-    });
+    });  
 
     totalEl.textContent = 'GHS ' + grand.toFixed(2);
   }
