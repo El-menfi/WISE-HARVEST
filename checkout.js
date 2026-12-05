@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Config ---------- */
   const CART_KEY  = 'wiseHarvestCart';
-  const API_BASE  = 'http://localhost:5000';   // ← change when you deploy
+  const API_BASE = 'https://wise-harvest.onrender.com';
 
   /* ---------- Element references ---------- */
   const listEl     = document.getElementById('checkout-list');

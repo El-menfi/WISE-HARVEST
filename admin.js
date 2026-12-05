@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-  const API_BASE = 'http://localhost:5000';
+  const API_BASE = 'https://wise-harvest.onrender.com';
   const TOKEN_KEY = 'wiseHarvestAdminToken';
 
   const loginView  = document.getElementById('login-view');
