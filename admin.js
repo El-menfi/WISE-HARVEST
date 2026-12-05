@@ -53,7 +53,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Load orders ---------- */
   async function loadOrders() {
-    ordersList.innerHTML = '<p>Loading…</p>';
+    // Only show "Loading..." if the list is currently empty (prevents screen flashing on auto-refresh)
+    if (ordersList.innerHTML.trim() === '' || ordersList.innerHTML === '<p>No orders yet.</p>') {
+      ordersList.innerHTML = '<p>Loading…</p>';
+    }
+
     try {
       const res = await fetch(`${API_BASE}/api/orders`, {
         headers: { Authorization: `Bearer ${token()}` }
@@ -65,7 +69,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const orders = await res.json();
       renderOrders(orders);
     } catch (err) {
-      ordersList.innerHTML = `<p class="checkout-error">${err.message}</p>`;
+      // If it's just a network hiccup during a background refresh, don't wipe the screen
+      if (ordersList.innerHTML === '<p>Loading…</p>') {
+        ordersList.innerHTML = `<p class="checkout-error">${err.message}</p>`;
+      }
     }
   }
 
@@ -181,7 +188,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* ---------- Init ---------- */
-  if (token()) showOrdersView();
-  else showLoginView();
+  /* ---------- Init & Auto-Refresh ---------- */
+  if (token()) {
+    showOrdersView();
+    
+    // Automatically fetch new orders every 10 seconds
+    setInterval(() => {
+      // Only refresh if the orders screen is actually visible
+      if (ordersView && !ordersView.hidden) {
+        loadOrders();
+      }
+    }, 10000); // 10 seconds
+
+  } else {
+    showLoginView();
+  }
+
 });
