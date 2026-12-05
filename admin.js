@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const orderSound = document.getElementById('order-sound');
   let soundEnabled = false;
   let previousOrderCount = 0;
+  let isPlayingSound = false; // Prevents overlapping sounds during auto-refresh
 
   function token() { return sessionStorage.getItem(TOKEN_KEY); }
 
@@ -30,6 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
     loginView.hidden = false;
     ordersView.hidden = true;
     soundEnabled = false;
+    isPlayingSound = false;
+    
     if(soundBtn) soundBtn.style.display = 'inline-block';
     if(soundStatus) {
       soundStatus.textContent = 'Sound is OFF';
@@ -96,7 +99,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const orders = await res.json();
       
       // --- CHECK FOR NEW ORDERS & PLAY SOUND 3 TIMES ---
-      if (previousOrderCount !== 0 && orders.length > previousOrderCount && soundEnabled) {
+      // Only play if: it's not the first load, there are new orders, sound is on, and we aren't already playing
+      if (previousOrderCount !== 0 && orders.length > previousOrderCount && soundEnabled && !isPlayingSound) {
+        isPlayingSound = true; // Lock the sound
+        
         let playCount = 0;
         const maxPlays = 3;
         
@@ -106,6 +112,9 @@ document.addEventListener('DOMContentLoaded', () => {
             orderSound.play().catch(e => console.log('Audio blocked'));
             playCount++;
             setTimeout(playDing, 800); // Wait 0.8 seconds before playing again
+          } else {
+            // All 3 dings finished, unlock the sound system after a short delay
+            setTimeout(() => { isPlayingSound = false; }, 1000);
           }
         };
         
@@ -130,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const { lat, lng } = location;
+    // This URL opens Google Maps directly in Navigation mode
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
     return `
@@ -157,6 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const date = new Date(order.createdAt).toLocaleString();
 
+      // Header (Name and Date)
       const header = document.createElement('div');
       header.className = 'order-card-header';
       header.innerHTML = `
@@ -164,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <span>${date}</span>
       `;
 
+      // Body (Items and Details)
       const body = document.createElement('div');
       body.className = 'order-card-body';
 
@@ -185,6 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ${renderLocation(order.location)}
       `;
 
+      // Status Dropdown
       const statusWrapper = document.createElement('div');
       statusWrapper.style.marginTop = '16px';
       statusWrapper.innerHTML = '<label style="font-size:0.9rem; font-weight:600; margin-right:8px;">Update Status:</label>';
@@ -234,6 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (token()) {
     showOrdersView();
     
+    // Automatically fetch new orders every 10 seconds
     setInterval(() => {
       if (ordersView && !ordersView.hidden) {
         loadOrders();
