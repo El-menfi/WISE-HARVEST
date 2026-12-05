@@ -30,6 +30,14 @@
           <h1>Orders</h1>
           <button id="logout-btn" class="btn btn-outline">Log out</button>
         </div>
+
+        <!-- Sound Notification Setup -->
+        <div id="sound-controls" style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; padding: 12px; background: #fff; border: 1px solid #e5ddd8; border-radius: 8px;">
+          <button id="enable-sound-btn" class="btn btn-primary" style="padding: 8px 16px;">🔔 Enable Order Sounds</button>
+          <span id="sound-status" style="font-weight: bold; color: #b00020;">Sound is OFF</span>
+          <audio id="order-sound" src="ding.mp3" preload="auto"></audio>
+        </div>
+
         <div id="orders-list" class="orders-list">
           <p>Loading…</p>
         </div>

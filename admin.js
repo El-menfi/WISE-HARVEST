@@ -10,6 +10,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const ordersList = document.getElementById('orders-list');
   const logoutBtn  = document.getElementById('logout-btn');
 
+  /* ---------- Sound Notification Variables ---------- */
+  const soundBtn = document.getElementById('enable-sound-btn');
+  const soundStatus = document.getElementById('sound-status');
+  const orderSound = document.getElementById('order-sound');
+  let soundEnabled = false;
+  let previousOrderCount = 0;
+
   function token() { return sessionStorage.getItem(TOKEN_KEY); }
 
   function showOrdersView() {
@@ -22,6 +29,27 @@ document.addEventListener('DOMContentLoaded', () => {
     sessionStorage.removeItem(TOKEN_KEY);
     loginView.hidden = false;
     ordersView.hidden = true;
+    soundEnabled = false;
+    if(soundBtn) soundBtn.style.display = 'inline-block';
+    if(soundStatus) {
+      soundStatus.textContent = 'Sound is OFF';
+      soundStatus.style.color = '#b00020';
+    }
+  }
+
+  /* ---------- Enable Sound Button ---------- */
+  if (soundBtn) {
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = true;
+      soundBtn.style.display = 'none';
+      soundStatus.textContent = '🟢 Sound is ON (Listening for orders)';
+      soundStatus.style.color = 'green';
+      
+      // Play one test ding to confirm it works
+      orderSound.play().catch(e => {
+        alert("Your browser blocked the audio. Please click the page and try again.");
+      });
+    });
   }
 
   /* ---------- Login ---------- */
@@ -53,7 +81,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Load orders ---------- */
   async function loadOrders() {
-    // Only show "Loading..." if the list is currently empty (prevents screen flashing on auto-refresh)
     if (ordersList.innerHTML.trim() === '' || ordersList.innerHTML === '<p>No orders yet.</p>') {
       ordersList.innerHTML = '<p>Loading…</p>';
     }
@@ -67,9 +94,29 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!res.ok) throw new Error('Could not load orders');
 
       const orders = await res.json();
+      
+      // --- CHECK FOR NEW ORDERS & PLAY SOUND 3 TIMES ---
+      if (previousOrderCount !== 0 && orders.length > previousOrderCount && soundEnabled) {
+        let playCount = 0;
+        const maxPlays = 3;
+        
+        const playDing = () => {
+          if (playCount < maxPlays) {
+            orderSound.currentTime = 0; // Reset to start
+            orderSound.play().catch(e => console.log('Audio blocked'));
+            playCount++;
+            setTimeout(playDing, 800); // Wait 0.8 seconds before playing again
+          }
+        };
+        
+        playDing(); // Start the triple ding
+      }
+      
+      // Update the count so we know for next time
+      previousOrderCount = orders.length;
+
       renderOrders(orders);
     } catch (err) {
-      // If it's just a network hiccup during a background refresh, don't wipe the screen
       if (ordersList.innerHTML === '<p>Loading…</p>') {
         ordersList.innerHTML = `<p class="checkout-error">${err.message}</p>`;
       }
@@ -78,13 +125,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Helper: Render GPS Location ---------- */
   function renderLocation(location) {
-    // If the order was placed before we added GPS, or the customer denied it
     if (!location || !location.lat || !location.lng) {
       return '<p class="order-location muted" style="color: #b00020; font-weight: bold; margin-top: 10px;">⚠️ No GPS location shared. Call customer for directions.</p>';
     }
 
     const { lat, lng } = location;
-    // This URL opens Google Maps directly in Navigation mode
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
     return `
@@ -112,7 +157,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const date = new Date(order.createdAt).toLocaleString();
 
-      // Header (Name and Date)
       const header = document.createElement('div');
       header.className = 'order-card-header';
       header.innerHTML = `
@@ -120,7 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
         <span>${date}</span>
       `;
 
-      // Body (Items and Details)
       const body = document.createElement('div');
       body.className = 'order-card-body';
 
@@ -142,7 +185,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ${renderLocation(order.location)}
       `;
 
-      // Status Dropdown
       const statusWrapper = document.createElement('div');
       statusWrapper.style.marginTop = '16px';
       statusWrapper.innerHTML = '<label style="font-size:0.9rem; font-weight:600; margin-right:8px;">Update Status:</label>';
@@ -192,9 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (token()) {
     showOrdersView();
     
-    // Automatically fetch new orders every 10 seconds
     setInterval(() => {
-      // Only refresh if the orders screen is actually visible
       if (ordersView && !ordersView.hidden) {
         loadOrders();
       }
