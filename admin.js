@@ -16,7 +16,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const orderSound = document.getElementById('order-sound');
   let soundEnabled = false;
   let previousOrderCount = 0;
-  let isPlayingSound = false; // Prevents overlapping sounds during auto-refresh
+  let isPlayingSound = false;
+
+  /* ---------- NEW: Sync Indicator ---------- */
+  // We will inject a small status text next to the "Orders" title
+  const adminHeader = document.querySelector('.admin-header');
+  const syncIndicator = document.createElement('span');
+  syncIndicator.style.fontSize = '0.85rem';
+  syncIndicator.style.color = '#6b6b6b';
+  syncIndicator.style.marginLeft = '15px';
+  syncIndicator.textContent = '🟢 Live';
+  if (adminHeader) {
+    // Insert it right after the <h1>
+    adminHeader.querySelector('h1').appendChild(syncIndicator);
+  }
 
   function token() { return sessionStorage.getItem(TOKEN_KEY); }
 
@@ -45,10 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
     soundBtn.addEventListener('click', () => {
       soundEnabled = true;
       soundBtn.style.display = 'none';
-      soundStatus.textContent = '🟢 Sound is ON (Listening for orders)';
+      soundStatus.textContent = '🟢 Sound is ON';
       soundStatus.style.color = 'green';
-      
-      // Play one test ding to confirm it works
       orderSound.play().catch(e => {
         alert("Your browser blocked the audio. Please click the page and try again.");
       });
@@ -83,10 +94,8 @@ document.addEventListener('DOMContentLoaded', () => {
   logoutBtn.addEventListener('click', showLoginView);
 
   /* ---------- Load orders ---------- */
-  async function loadOrders() {
-    if (ordersList.innerHTML.trim() === '' || ordersList.innerHTML === '<p>No orders yet.</p>') {
-      ordersList.innerHTML = '<p>Loading…</p>';
-    }
+  async function loadOrders(isManual = false) {
+    if (isManual && syncIndicator) syncIndicator.textContent = '🔄 Syncing...';
 
     try {
       const res = await fetch(`${API_BASE}/api/orders`, {
@@ -99,47 +108,47 @@ document.addEventListener('DOMContentLoaded', () => {
       const orders = await res.json();
       
       // --- CHECK FOR NEW ORDERS & PLAY SOUND 3 TIMES ---
-      // Only play if: it's not the first load, there are new orders, sound is on, and we aren't already playing
       if (previousOrderCount !== 0 && orders.length > previousOrderCount && soundEnabled && !isPlayingSound) {
-        isPlayingSound = true; // Lock the sound
-        
+        isPlayingSound = true; 
         let playCount = 0;
-        const maxPlays = 3;
         
         const playDing = () => {
-          if (playCount < maxPlays) {
-            orderSound.currentTime = 0; // Reset to start
+          if (playCount < 3) {
+            orderSound.currentTime = 0; 
             orderSound.play().catch(e => console.log('Audio blocked'));
             playCount++;
-            setTimeout(playDing, 800); // Wait 0.8 seconds before playing again
+            setTimeout(playDing, 800);
           } else {
-            // All 3 dings finished, unlock the sound system after a short delay
             setTimeout(() => { isPlayingSound = false; }, 1000);
           }
         };
-        
-        playDing(); // Start the triple ding
+        playDing();
       }
       
-      // Update the count so we know for next time
       previousOrderCount = orders.length;
-
       renderOrders(orders);
-    } catch (err) {
-      if (ordersList.innerHTML === '<p>Loading…</p>') {
-        ordersList.innerHTML = `<p class="checkout-error">${err.message}</p>`;
+      
+      if (syncIndicator) {
+        syncIndicator.textContent = '🟢 Live';
+        syncIndicator.style.color = '#2e7d32'; // Green
       }
+
+    } catch (err) {
+      if (syncIndicator) {
+        syncIndicator.textContent = '🔴 Connection lost. Retrying...';
+        syncIndicator.style.color = '#b00020'; // Red
+      }
+      // If it fails, it will try again in 10 seconds automatically
     }
   }
 
   /* ---------- Helper: Render GPS Location ---------- */
   function renderLocation(location) {
     if (!location || !location.lat || !location.lng) {
-      return '<p class="order-location muted" style="color: #b00020; font-weight: bold; margin-top: 10px;">⚠️ No GPS location shared. Call customer for directions.</p>';
+      return '<p class="order-location muted" style="color: #b00020; font-weight: bold; margin-top: 10px;">⚠️ No GPS location shared.</p>';
     }
 
     const { lat, lng } = location;
-    // This URL opens Google Maps directly in Navigation mode
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
     return `
@@ -167,15 +176,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const date = new Date(order.createdAt).toLocaleString();
 
-      // Header (Name and Date)
       const header = document.createElement('div');
       header.className = 'order-card-header';
-      header.innerHTML = `
-        <strong>${order.customerName}</strong>
-        <span>${date}</span>
-      `;
+      header.innerHTML = `<strong>${order.customerName}</strong><span>${date}</span>`;
 
-      // Body (Items and Details)
       const body = document.createElement('div');
       body.className = 'order-card-body';
 
@@ -197,7 +201,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ${renderLocation(order.location)}
       `;
 
-      // Status Dropdown
       const statusWrapper = document.createElement('div');
       statusWrapper.style.marginTop = '16px';
       statusWrapper.innerHTML = '<label style="font-size:0.9rem; font-weight:600; margin-right:8px;">Update Status:</label>';
@@ -250,12 +253,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Automatically fetch new orders every 10 seconds
     setInterval(() => {
       if (ordersView && !ordersView.hidden) {
-        loadOrders();
+        loadOrders(); // Run silently in the background
       }
-    }, 10000); // 10 seconds
+    }, 10000); 
 
   } else {
     showLoginView();
   }
 
 });
+
+
+
+  // Manual refresh button
+  const manualRefreshBtn = document.getElementById('manual-refresh-btn');
+  if (manualRefreshBtn) {
+    manualRefreshBtn.addEventListener('click', () => {
+      loadOrders(true); // true means manual
+    });
+  }
